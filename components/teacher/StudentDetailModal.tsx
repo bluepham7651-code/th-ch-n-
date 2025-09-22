@@ -1,4 +1,5 @@
-import React, { useMemo } from 'react';
+
+import React, { useMemo, useEffect, useRef } from 'react';
 import { User, Submission, Exam } from '../../types';
 import XIcon from '../icons/XIcon';
 
@@ -21,19 +22,30 @@ const StudentDetailModal: React.FC<StudentDetailModalProps> = ({ student, submis
       .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
   }, [student, submissions, exams]);
 
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    closeButtonRef.current?.focus();
+  }, []);
+
   const handleViewDetailsClick = (submission: Submission) => {
     onViewSubmissionDetail(submission);
     onClose(); // Close the current modal
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center z-50 p-4">
+    <div
+      className="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center z-50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="student-detail-title"
+    >
       <div className="bg-white p-6 sm:p-8 rounded-lg shadow-2xl w-full max-w-4xl mx-auto relative max-h-[90vh] flex flex-col">
-        <button onClick={onClose} className="absolute top-4 right-4 text-gray-500 hover:text-gray-800 z-10">
+        <button ref={closeButtonRef} onClick={onClose} className="absolute top-4 right-4 text-gray-500 hover:text-gray-800 z-10">
           <XIcon className="h-6 w-6" />
         </button>
         <div className="mb-4 text-center">
-          <h2 className="text-2xl font-bold text-primary">Lịch sử làm bài</h2>
+          <h2 id="student-detail-title" className="text-2xl font-bold text-primary">Lịch sử làm bài</h2>
           <p className="text-lg font-semibold text-gray-700 mt-1">{student.name}</p>
           <p className="text-sm text-gray-500">{student.grade} - {student.school}</p>
         </div>

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+
+import React, { useState, useEffect, useRef } from 'react';
 import XIcon from '../icons/XIcon';
 import { processPdfForExam, ExtractedExamData } from '../../services/pdfProcessingService';
 
@@ -12,6 +13,11 @@ const PdfUploadModal: React.FC<PdfUploadModalProps> = ({ onClose, onUpload }) =>
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    closeButtonRef.current?.focus();
+  }, []);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -53,12 +59,17 @@ const PdfUploadModal: React.FC<PdfUploadModalProps> = ({ onClose, onUpload }) =>
   };
   
   return (
-    <div className="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center z-50 p-4">
+    <div
+      className="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center z-50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pdf-upload-title"
+    >
       <div className="bg-white p-8 rounded-lg shadow-2xl w-full max-w-lg mx-auto relative">
-        <button onClick={onClose} className="absolute top-4 right-4 text-gray-500 hover:text-gray-800 disabled:opacity-50" disabled={isProcessing}>
+        <button ref={closeButtonRef} onClick={onClose} className="absolute top-4 right-4 text-gray-500 hover:text-gray-800 disabled:opacity-50" disabled={isProcessing}>
             <XIcon className="h-6 w-6"/>
         </button>
-        <h2 className="text-2xl font-bold mb-6 text-center text-primary">Tải lên Đề thi PDF</h2>
+        <h2 id="pdf-upload-title" className="text-2xl font-bold mb-6 text-center text-primary">Tải lên Đề thi PDF</h2>
         
         {isProcessing ? (
             <div className="text-center p-8">

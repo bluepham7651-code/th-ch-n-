@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from 'react';
 import { User, Exam, Submission, AnswerSheetData } from '../types';
 import PdfViewer from './PdfViewer';
@@ -10,18 +11,32 @@ interface ExamPageProps {
 }
 
 // --- Helper Components ---
-const ConfirmationModal = ({ onConfirm, onCancel }: { onConfirm: () => void, onCancel: () => void }) => (
-    <div className="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center z-[100]">
+const ConfirmationModal = ({ onConfirm, onCancel }: { onConfirm: () => void, onCancel: () => void }) => {
+    const cancelRef = useRef<HTMLButtonElement>(null);
+
+    useEffect(() => {
+        cancelRef.current?.focus();
+    }, []);
+
+    return (
+    <div
+      className="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center z-[100]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-modal-title"
+    >
       <div className="bg-white p-8 rounded-lg shadow-2xl w-full max-w-md mx-4">
-        <h2 className="text-xl font-bold mb-4 text-center text-primary">Xác nhận nộp bài</h2>
+        <h2 id="confirm-modal-title" className="text-xl font-bold mb-4 text-center text-primary">Xác nhận nộp bài</h2>
         <p className="text-center text-gray-600 mb-6">Bạn có chắc chắn muốn nộp bài không? Bạn sẽ không thể thay đổi câu trả lời sau khi nộp.</p>
         <div className="flex justify-center space-x-4">
-          <button onClick={onCancel} className="px-8 py-2 bg-gray-200 text-gray-800 rounded-lg font-semibold hover:bg-gray-300 transition-colors">Hủy</button>
+          <button ref={cancelRef} onClick={onCancel} className="px-8 py-2 bg-gray-200 text-gray-800 rounded-lg font-semibold hover:bg-gray-300 transition-colors">Hủy</button>
           <button onClick={onConfirm} className="px-8 py-2 bg-primary text-white rounded-lg font-semibold hover:bg-blue-600 transition-colors">Nộp bài</button>
         </div>
       </div>
     </div>
-);
+    );
+};
+
 
 // --- Main Component ---
 const ExamPage: React.FC<ExamPageProps> = ({ user, exam, onFinishExam }) => {

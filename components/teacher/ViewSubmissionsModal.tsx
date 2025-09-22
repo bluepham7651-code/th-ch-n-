@@ -1,4 +1,5 @@
-import React from 'react';
+
+import React, { useEffect, useRef } from 'react';
 import { Submission, Exam, User } from '../../types';
 import XIcon from '../icons/XIcon';
 
@@ -16,6 +17,11 @@ const ViewSubmissionsModal: React.FC<ViewSubmissionsModalProps> = ({ exam, submi
   };
 
   const sortedSubmissions = [...submissions].sort((a,b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    closeButtonRef.current?.focus();
+  }, []);
 
   const handleViewDetailsClick = (submission: Submission) => {
     onViewSubmissionDetail(submission);
@@ -23,13 +29,18 @@ const ViewSubmissionsModal: React.FC<ViewSubmissionsModalProps> = ({ exam, submi
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center z-50 p-4">
+    <div
+      className="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center z-50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="view-submissions-title"
+    >
       <div className="bg-white p-6 sm:p-8 rounded-lg shadow-2xl w-full max-w-4xl mx-auto relative max-h-[90vh] flex flex-col">
-        <button onClick={onClose} className="absolute top-4 right-4 text-gray-500 hover:text-gray-800 z-10">
+        <button ref={closeButtonRef} onClick={onClose} className="absolute top-4 right-4 text-gray-500 hover:text-gray-800 z-10">
             <XIcon className="h-6 w-6"/>
         </button>
         <div className="mb-4">
-            <h2 className="text-2xl font-bold text-center text-primary">Kết quả nộp bài</h2>
+            <h2 id="view-submissions-title" className="text-2xl font-bold text-center text-primary">Kết quả nộp bài</h2>
             <p className="text-center text-gray-600 mt-1 font-semibold">{exam.title}</p>
         </div>
         <div className="overflow-y-auto flex-grow">

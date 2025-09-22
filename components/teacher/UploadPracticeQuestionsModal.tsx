@@ -1,5 +1,6 @@
 
-import React, { useState } from 'react';
+
+import React, { useState, useEffect, useRef } from 'react';
 import XIcon from '../icons/XIcon';
 import { generatePracticeQuestions } from '../../services/geminiService';
 import { Question } from '../../types';
@@ -14,6 +15,11 @@ const UploadPracticeQuestionsModal: React.FC<UploadPracticeQuestionsModalProps> 
   const [count, setCount] = useState(5);
   const [error, setError] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    closeButtonRef.current?.focus();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,12 +44,17 @@ const UploadPracticeQuestionsModal: React.FC<UploadPracticeQuestionsModalProps> 
   };
   
   return (
-    <div className="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center z-50 p-4">
+    <div
+      className="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center z-50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="gen-q-title"
+    >
       <div className="bg-white p-8 rounded-lg shadow-2xl w-full max-w-lg mx-auto relative">
-        <button onClick={onClose} className="absolute top-4 right-4 text-gray-500 hover:text-gray-800 disabled:opacity-50" disabled={isProcessing}>
+        <button ref={closeButtonRef} onClick={onClose} className="absolute top-4 right-4 text-gray-500 hover:text-gray-800 disabled:opacity-50" disabled={isProcessing}>
             <XIcon className="h-6 w-6"/>
         </button>
-        <h2 className="text-2xl font-bold mb-6 text-center text-primary">Tạo câu hỏi luyện tập bằng AI</h2>
+        <h2 id="gen-q-title" className="text-2xl font-bold mb-6 text-center text-primary">Tạo câu hỏi luyện tập bằng AI</h2>
         
         {isProcessing ? (
             <div className="text-center p-8">

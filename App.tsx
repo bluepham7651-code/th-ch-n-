@@ -7,7 +7,6 @@ import TeacherDashboard from './components/teacher/TeacherDashboard';
 import { STUDENT_ACCOUNTS, EXAMS, SUBMISSIONS, QUESTIONS_DB } from './data';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { LOCAL_STORAGE_KEYS } from './constants';
-import './index.css';
 
 const App: React.FC = () => {
   // Add global CSS animation styles once

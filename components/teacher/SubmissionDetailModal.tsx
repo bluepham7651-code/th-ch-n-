@@ -1,5 +1,6 @@
+
 // FIX: Created file content for SubmissionDetailModal.tsx
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Submission, Exam, User } from '../../types';
 import CheckIcon from '../icons/CheckIcon';
 import XIcon from '../icons/XIcon';
@@ -20,6 +21,11 @@ const SubmissionDetailModal: React.FC<SubmissionDetailModalProps> = ({ student, 
     
     const [analysis, setAnalysis] = useState('');
     const [isAnalyzing, setIsAnalyzing] = useState(false);
+    const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+    useEffect(() => {
+        closeButtonRef.current?.focus();
+    }, []);
 
     const handleGenerateAnalysis = async () => {
         setIsAnalyzing(true);
@@ -46,15 +52,20 @@ const SubmissionDetailModal: React.FC<SubmissionDetailModalProps> = ({ student, 
     };
 
     return (
-        <div className="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center z-50 p-4">
+        <div
+          className="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center z-50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="submission-detail-title"
+        >
             <div className="bg-white p-6 sm:p-8 rounded-lg shadow-2xl w-full max-w-4xl mx-auto relative max-h-[90vh] flex flex-col">
-                <button onClick={onClose} className="absolute top-4 right-4 text-gray-500 hover:text-gray-800 z-10">
+                <button ref={closeButtonRef} onClick={onClose} className="absolute top-4 right-4 text-gray-500 hover:text-gray-800 z-10">
                     <XIcon className="h-6 w-6"/>
                 </button>
 
                 {/* Header */}
                 <div className="mb-4 text-center border-b pb-4">
-                    <h2 className="text-2xl font-bold text-primary">Bài làm chi tiết</h2>
+                    <h2 id="submission-detail-title" className="text-2xl font-bold text-primary">Bài làm chi tiết</h2>
                     <p className="text-lg font-semibold text-gray-700 mt-1">{student.name} ({student.grade})</p>
                     <p className="text-sm text-gray-500">{exam.title}</p>
                 </div>

@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo } from 'react';
 import { User, Submission, Exam } from '../../types';
 import StudentDetailModal from './StudentDetailModal';
@@ -90,14 +91,14 @@ const StudentProgress: React.FC<{ students: User[], submissions: Submission[], e
                     <th className="py-3 px-4 font-semibold text-gray-600 text-center">Đúng/Sai (TB)</th>
                     <th className="py-3 px-4 font-semibold text-gray-600 text-center">Thời gian (TB)</th>
                     <th className="py-3 px-4 font-semibold text-gray-600 text-center">Điểm (TB)</th>
+                    <th className="py-3 px-4 font-semibold text-gray-600 text-center">Hành động</th>
                 </tr>
                 </thead>
                 <tbody>
                 {filteredStudents.length > 0 ? filteredStudents.map((student) => (
                     <tr 
                         key={student.id} 
-                        className="border-b border-gray-100 hover:bg-blue-50 cursor-pointer transition-colors"
-                        onClick={() => student.submissionCount > 0 && setViewingStudent(student)}
+                        className="border-b border-gray-100 hover:bg-blue-50 transition-colors"
                     >
                         <td className="py-3 px-4 font-medium text-gray-800">{student.name}</td>
                         <td className="py-3 px-4 text-gray-600">{student.grade}</td>
@@ -107,10 +108,19 @@ const StudentProgress: React.FC<{ students: User[], submissions: Submission[], e
                         </td>
                         <td className="py-3 px-4 text-gray-600 text-center">{formatDuration(student.avgDuration)}</td>
                         <td className="py-3 px-4 font-bold text-primary text-center">{student.averageScore.toFixed(2)}</td>
+                        <td className="py-3 px-4 text-center">
+                           <button
+                                onClick={() => setViewingStudent(student)}
+                                disabled={student.submissionCount === 0}
+                                className="text-sm bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full hover:bg-indigo-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                Xem chi tiết
+                            </button>
+                        </td>
                     </tr>
                 )) : (
                     <tr>
-                        <td colSpan={6} className="text-center py-8 text-gray-500">Chưa có dữ liệu học sinh cho lớp này.</td>
+                        <td colSpan={7} className="text-center py-8 text-gray-500">Chưa có dữ liệu học sinh cho lớp này.</td>
                     </tr>
                 )}
                 </tbody>

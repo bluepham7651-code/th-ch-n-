@@ -1,6 +1,6 @@
 
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 // FIX: Corrected import path for Chapter enum. It is defined in constants.ts and should be imported from there.
 import { User, StudentPage, Exam, Submission, Question } from '../types';
 import { Chapter } from '../constants';
@@ -27,6 +27,27 @@ const StudentApp: React.FC<StudentAppProps> = ({ user, onLogout, exams, submissi
   const [selectedExam, setSelectedExam] = useState<Exam | null>(null);
   const [lastSubmission, setLastSubmission] = useState<Submission | null>(null);
   const [aiTutorInitialPrompt, setAiTutorInitialPrompt] = useState<string>('');
+
+  const goHome = () => {
+    setCurrentPage('home');
+    setSelectedChapter(null);
+    setSelectedExam(null);
+    setLastSubmission(null);
+    setAiTutorInitialPrompt('');
+  };
+
+  // FIX: Moved state validation and navigation logic into a useEffect to prevent infinite render loops.
+  useEffect(() => {
+    const isInvalidState =
+      (currentPage === 'chapter' && !selectedChapter) ||
+      (currentPage === 'practice' && !selectedChapter) ||
+      (currentPage === 'exam' && !selectedExam) ||
+      (currentPage === 'exam_result' && !lastSubmission);
+
+    if (isInvalidState) {
+      goHome();
+    }
+  }, [currentPage, selectedChapter, selectedExam, lastSubmission]);
 
   const handleNavigate = (page: 'home' | 'tutor') => {
     setCurrentPage(page);
@@ -62,14 +83,6 @@ const StudentApp: React.FC<StudentAppProps> = ({ user, onLogout, exams, submissi
     setAiTutorInitialPrompt(`Hãy giải thích câu hỏi này giúp tôi: "${prompt}"`);
     setCurrentPage('tutor');
   };
-
-  const goHome = () => {
-    setCurrentPage('home');
-    setSelectedChapter(null);
-    setSelectedExam(null);
-    setLastSubmission(null);
-    setAiTutorInitialPrompt('');
-  };
   
   const renderPage = () => {
     switch (currentPage) {
@@ -81,36 +94,34 @@ const StudentApp: React.FC<StudentAppProps> = ({ user, onLogout, exams, submissi
         if (selectedChapter) {
           return <ChapterContentPage chapter={selectedChapter} onGoBack={goHome} onStartPractice={handleStartPractice} onDiscussWithAi={handleDiscussWithAi} />;
         }
-        goHome();
-        return null;
+        return null; // The useEffect will handle redirecting home
       case 'practice':
         if (selectedChapter) {
             return <PracticePage user={user} chapter={selectedChapter} questions={questions} onGoBack={() => setCurrentPage('chapter')} />;
         }
-        goHome();
-        return null;
+        return null; // The useEffect will handle redirecting home
       case 'exam':
         if(selectedExam) {
             return <ExamPage user={user} exam={selectedExam} onFinishExam={handleFinishExam} />;
         }
-        goHome();
-        return null;
+        return null; // The useEffect will handle redirecting home
       case 'exam_result':
         const lastExam = exams.find(e => e.id === lastSubmission?.examId);
         if(lastSubmission && lastExam) {
             return <ExamResultPage submission={lastSubmission} exam={lastExam} onGoBackHome={goHome} />
         }
-        goHome();
-        return null;
+        return null; // The useEffect will handle redirecting home
       default:
-        goHome();
-        return null;
+        // This case should ideally not be hit if navigation is controlled,
+        // but as a fallback, we can render the HomePage.
+        // The useEffect will correct the state on the next render.
+        return <HomePage user={user} exams={exams} submissions={submissions} onNavigate={handleNavigate} onSelectChapter={handleSelectChapter} onStartExam={handleStartExam} onViewResult={handleViewResult} />;
     }
   }
 
   return (
     <div className="bg-light min-h-screen">
-      <Header user={user} onNavigate={handleNavigate} onLogout={onLogout} currentPage={currentPage as 'home' | 'tutor'} />
+      <Header user={user} onNavigate={handleNavigate} onLogout={onLogout} currentPage={currentPage} />
       <main>
         {renderPage()}
       </main>
